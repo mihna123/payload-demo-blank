@@ -1,7 +1,5 @@
 import { headers as getHeaders } from 'next/headers.js'
 import { getPayload } from 'payload'
-import React from 'react'
-import { fileURLToPath } from 'url'
 
 import config from '@/payload.config'
 import './styles.css'
@@ -11,8 +9,10 @@ export default async function HomePage() {
   const payloadConfig = await config
   const payload = await getPayload({ config: payloadConfig })
   const { user } = await payload.auth({ headers })
-
-  const fileURL = `vscode://file/${fileURLToPath(import.meta.url)}`
+  const pages = await payload.find({
+    collection: 'pages',
+    sort: 'createdAt',
+  })
 
   return (
     <div className="home">
@@ -28,11 +28,14 @@ export default async function HomePage() {
           </a>
         </div>
       </div>
-      <div>
-        <span>Update this page by editing</span>{' '}
-        <a href={fileURL}>
-          <code>app/(frontend)/page.tsx</code>
-        </a>
+      <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'center' }}>
+        {pages &&
+          pages.docs.length > 0 &&
+          pages.docs.map((page) => (
+            <a key={page.id} href={`/pages/${page.id}`}>
+              {page.title ?? ''}
+            </a>
+          ))}
       </div>
     </div>
   )
