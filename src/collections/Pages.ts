@@ -7,5 +7,9 @@ export const Pages: CollectionConfig = {
       name: 'title',
       type: 'text',
     },
+    {
+      name: 'content',
+      type: 'richText',
+    },
   ],
 }
